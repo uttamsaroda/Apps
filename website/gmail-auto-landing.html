@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gmail Auto — Cloud Mail &amp; File Delivery Automation | Meta Monjurul</title>
+  <meta name="description" content="Download Gmail Auto for Android and Windows plus the standalone GitHub Actions gmail-automation.yml workflow. Created by Meta Monjurul." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
+  <style>
+:root {
+  --bg: #161616;
+  --surface: #1E1E22;
+  --surface-2: #26262C;
+  --border: rgba(255, 255, 255, 0.08);
+  --text: #F4F4F6;
+  --muted: #A1A1AA;
+  --brand: #6366F1;
+  --brand-hover: #4F46E5;
+  --brand-soft: rgba(99, 102, 241, 0.14);
+  --ok: #22C55E;
+  --ok-soft: rgba(34, 197, 94, 0.14);
+  --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+[data-theme="day"] {
+  --bg: #ECEAE2;
+  --surface: #FFFFFF;
+  --surface-2: #F5F4EF;
+  --border: rgba(24, 24, 27, 0.10);
+  --text: #18181B;
+  --muted: #52525B;
+  --brand: #4F46E5;
+  --brand-hover: #4338CA;
+  --brand-soft: rgba(79, 70, 229, 0.10);
+  --ok: #16A34A;
+  --ok-soft: rgba(22, 163, 74, 0.12);
+  --shadow: 0 16px 40px rgba(24, 24, 27, 0.08);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  transition: background 0.25s ease, color 0.25s ease;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+.container { max-width: 1140px; margin: 0 auto; padding: 0 22px; }
+
+/* Navbar */
+.navbar {
+  position: sticky; top: 0; z-index: 100;
+  backdrop-filter: blur(14px);
+  background: color-mix(in srgb, var(--bg) 84%, transparent);
+  border-bottom: 1px solid var(--border);
+}
+.nav-inner {
+  display: flex; align-items: center; justify-content: space-between;
+  height: 70px; gap: 16px;
+}
+.brand { display: flex; align-items: center; gap: 11px; font-weight: 700; font-size: 18px; letter-spacing: -0.02em; }
+.brand-logo { width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0; box-shadow: 0 6px 18px rgba(99, 102, 241, 0.35); }
+.nav-links { display: flex; align-items: center; gap: 24px; font-size: 13.5px; font-weight: 500; color: var(--muted); }
+.nav-links a:hover { color: var(--text); }
+.nav-actions { display: flex; align-items: center; gap: 10px; }
+.icon-btn {
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  height: 36px; padding: 0 12px; border-radius: 999px; cursor: pointer;
+  font-family: inherit; font-size: 12.5px; font-weight: 600;
+  display: inline-flex; align-items: center; gap: 6px;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.icon-btn:hover { border-color: var(--brand); transform: translateY(-1px); }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 11px 20px; border-radius: 12px; font-family: inherit;
+  font-size: 13.5px; font-weight: 600; cursor: pointer; border: none;
+  transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+.btn-primary {
+  background: var(--brand); color: #FFFFFF;
+  box-shadow: 0 8px 24px rgba(99, 102, 241, 0.32);
+}
+.btn-primary:hover { background: var(--brand-hover); transform: translateY(-1px); }
+.btn-outline {
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+}
+.btn-outline:hover { border-color: var(--brand); transform: translateY(-1px); }
+.btn-sm { padding: 8px 14px; font-size: 12.5px; border-radius: 10px; }
+
+/* Hero */
+.hero { padding: 76px 0 60px; position: relative; overflow: hidden; }
+.hero-glow {
+  position: absolute; top: -140px; left: 50%; transform: translateX(-50%);
+  width: 680px; height: 360px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.26) 0%, transparent 70%);
+  pointer-events: none; z-index: 0;
+}
+.hero-content { position: relative; z-index: 1; text-align: center; max-width: 800px; margin: 0 auto; }
+.pill-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  background: var(--brand-soft); color: var(--brand); border: 1px solid rgba(99, 102, 241, 0.25);
+  margin-bottom: 20px;
+}
+.hero h1 {
+  font-size: clamp(32px, 5vw, 52px); font-weight: 800; line-height: 1.14;
+  letter-spacing: -0.03em; margin-bottom: 18px;
+}
+.hero h1 span { color: var(--brand); }
+.hero p { font-size: 16px; color: var(--muted); max-width: 650px; margin: 0 auto 30px; }
+.hero-ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 38px; }
+.hero-stats {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+  max-width: 780px; margin: 0 auto;
+}
+.stat-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; padding: 14px 12px; text-align: center;
+}
+.stat-val { font-size: 18px; font-weight: 800; color: var(--text); }
+.stat-lbl { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+/* Sections */
+section { padding: 64px 0; }
+.sec-head { text-align: center; max-width: 640px; margin: 0 auto 40px; }
+.sec-eyebrow {
+  font-size: 12px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.1em; color: var(--brand); margin-bottom: 8px;
+}
+.sec-head h2 { font-size: clamp(24px, 3.2vw, 34px); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 10px; }
+.sec-head p { font-size: 14.5px; color: var(--muted); }
+
+/* Download Grid */
+.dl-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+.dl-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 18px; padding: 24px; display: flex; flex-direction: column;
+  justify-content: space-between; gap: 16px; box-shadow: var(--shadow);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.dl-card:hover { transform: translateY(-3px); border-color: rgba(99, 102, 241, 0.45); }
+.dl-top { display: flex; align-items: flex-start; gap: 14px; }
+.dl-icon {
+  width: 48px; height: 48px; border-radius: 13px; flex-shrink: 0;
+  background: var(--brand-soft); color: var(--brand);
+  display: grid; place-items: center; font-size: 22px;
+}
+.dl-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.dl-card h3 { font-size: 17px; font-weight: 700; }
+.tag {
+  font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+  background: var(--ok-soft); color: var(--ok);
+}
+.tag-brand { background: var(--brand-soft); color: var(--brand); }
+.dl-desc { font-size: 13px; color: var(--muted); margin-top: 6px; }
+.dl-meta { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--muted); }
+.dl-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.dl-actions .btn { flex: 1; min-width: 140px; }
+
+/* Features Grid */
+.feat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.feat-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 22px;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.feat-card:hover { border-color: rgba(99, 102, 241, 0.4); transform: translateY(-2px); }
+.feat-ico {
+  width: 40px; height: 40px; border-radius: 11px; background: var(--brand-soft);
+  color: var(--brand); display: grid; place-items: center; font-size: 19px; margin-bottom: 14px;
+}
+.feat-card h3 { font-size: 15.5px; font-weight: 700; margin-bottom: 7px; }
+.feat-card p { font-size: 13px; color: var(--muted); }
+
+/* Setup Steps */
+.steps-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.step-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 20px; position: relative;
+}
+.step-num {
+  width: 30px; height: 30px; border-radius: 9px; background: var(--brand); color: #FFF;
+  font-weight: 700; font-size: 13px; display: grid; place-items: center; margin-bottom: 12px;
+}
+.step-card h3 { font-size: 14.5px; font-weight: 700; margin-bottom: 6px; }
+.step-card p { font-size: 12.8px; color: var(--muted); }
+.code-pill {
+  display: inline-block; margin-top: 8px; padding: 3px 8px; border-radius: 6px;
+  background: var(--surface-2); border: 1px solid var(--border);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: var(--brand);
+}
+
+/* FAQ */
+.faq-list { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+.faq-item {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; overflow: hidden;
+}
+.faq-q {
+  width: 100%; background: transparent; border: none; color: var(--text);
+  padding: 17px 20px; text-align: left; font-family: inherit;
+  font-size: 14.5px; font-weight: 600; cursor: pointer;
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+}
+.faq-a {
+  max-height: 0; overflow: hidden; transition: max-height 0.25s ease, padding 0.25s ease;
+  padding: 0 20px; font-size: 13.5px; color: var(--muted);
+}
+.faq-item.open .faq-a { max-height: 240px; padding: 0 20px 18px; }
+.faq-item.open .faq-plus { transform: rotate(45deg); }
+.faq-plus { font-size: 20px; color: var(--brand); transition: transform 0.2s ease; }
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 24px; right: 24px; z-index: 999;
+  background: var(--surface-2); color: var(--text); border: 1px solid var(--brand);
+  padding: 12px 18px; border-radius: 12px; font-size: 13px; font-weight: 600;
+  box-shadow: var(--shadow); opacity: 0; pointer-events: none;
+  transform: translateY(10px); transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* Footer */
+footer {
+  border-top: 1px solid var(--border); padding: 34px 0; margin-top: 24px;
+  font-size: 13px; color: var(--muted);
+}
+.footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+.footer-credit { font-weight: 600; color: var(--text); }
+
+@media (max-width: 920px) {
+  .dl-grid, .feat-grid, .steps-grid { grid-template-columns: repeat(2, 1fr); }
+  .hero-stats { grid-template-columns: repeat(2, 1fr); }
+  .nav-links { display: none; }
+}
+@media (max-width: 600px) {
+  .dl-grid, .feat-grid, .steps-grid { grid-template-columns: 1fr; }
+  .hero { padding: 52px 0 40px; }
+}
+</style>
+</head>
+<body>
+
+<header class="navbar">
+  <div class="container nav-inner">
+    <a href="#" class="brand">
+      <svg class="brand-logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="gaGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#6366F1"/>
+            <stop offset="100%" stop-color="#4338CA"/>
+          </linearGradient>
+        </defs>
+        <rect width="64" height="64" rx="16" fill="url(#gaGrad)"/>
+        <path d="M16 31.5L47 17L37.5 47L29.5 36.5L16 31.5Z" fill="#FFFFFF"/>
+        <path d="M31 35L24 46L33.5 39.5L31 35Z" fill="#C7D2FE"/>
+      </svg>
+      <span>Gmail Auto</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#download" data-en="Download" data-bn="ডাউনলোড">Download</a>
+      <a href="#features" data-en="Features" data-bn="ফিচারসমূহ">Features</a>
+      <a href="#setup" data-en="Setup Guide" data-bn="সেটআপ গাইড">Setup Guide</a>
+      <a href="#faq" data-en="FAQ" data-bn="প্রশ্নোত্তর">FAQ</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="langToggle" type="button" title="Switch Language">🌐 বাংলা</button>
+      <button class="icon-btn" id="themeToggle" type="button" title="Toggle Theme">☀️ Day</button>
+      <a href="#download" class="btn btn-primary btn-sm" data-en="Get App" data-bn="অ্যাপ নিন">Get App</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-glow"></div>
+    <div class="container hero-content">
+      <div class="pill-badge" data-en="v2.0 · Android APK + Windows EXE + Standalone GitHub YML" data-bn="v2.0 · Android APK + Windows EXE + GitHub অটোমেশন YML">v2.0 · Android APK + Windows EXE + Standalone GitHub YML</div>
+      <h1 data-en="Automate Your &lt;span&gt;Gmail &amp; File&lt;/span&gt; Delivery in the Cloud" data-bn="ক্লাউডে অটোমেটিক &lt;span&gt;জিমেইল ও ফাইল&lt;/span&gt; ডেলিভারি করুন">Automate Your <span>Gmail &amp; File</span> Delivery in the Cloud</h1>
+      <p data-en="Queue up to 30 files on private Cloud Storage, auto-convert files over 18 MB into native Gmail Drive attachment chips, set unlimited custom daily schedules, and receive instant Bangla or English Telegram delivery reports." data-bn="প্রতিটি ইউজারের জন্য আলাদা প্রাইভেট ক্লাউড স্টোরেজ, ১৮ এমবি-র বড় ফাইলে অটো গুগল ড্রাইভ অ্যাটাচমেন্ট চিপ, ইচ্ছামতো আনলিমিটেড অটো শিডিউল এবং বাংলা ও ইংরেজি টেলিগ্রাম ডেলিভারি রিপোর্ট।">Queue up to 30 files on private Cloud Storage, auto-convert files over 18 MB into native Gmail Drive attachment chips, set unlimited custom daily schedules, and receive instant Bangla or English Telegram delivery reports.</p>
+      <div class="hero-ctas">
+        <a href="#download" class="btn btn-primary" data-en="⬇ Download Software" data-bn="⬇ সফটওয়্যার ডাউনলোড">⬇ Download Software</a>
+        <button class="btn btn-outline" id="heroDownloadYml" type="button" data-en="⚡ Download gmail-automation.yml" data-bn="⚡ gmail-automation.yml ডাউনলোড">⚡ Download gmail-automation.yml</button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-card">
+          <div class="stat-val">30 Files</div>
+          <div class="stat-lbl" data-en="Private Queue / User" data-bn="প্রতি ইউজার ফাইল কিউ">Private Queue / User</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">Unlimited</div>
+          <div class="stat-lbl" data-en="Auto Schedule Slots" data-bn="দৈনিক অটো শিডিউল">Auto Schedule Slots</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">&gt;18 MB</div>
+          <div class="stat-lbl" data-en="Native Drive Chips" data-bn="ড্রাইভ অ্যাটাচমেন্ট চিপ">Native Drive Chips</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">BN + EN</div>
+          <div class="stat-lbl" data-en="Telegram Reports" data-bn="টেলিগ্রাম রিপোর্ট">Telegram Reports</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="download">
+    <div class="container">
+      <div class="sec-head">
+        <h2 data-en="Get Gmail Auto &amp; Workflow Files" data-bn="সফটওয়্যার এবং অটোমেশন ফাইল ডাউনলোড করুন">Get Gmail Auto &amp; Workflow Files</h2>
+        <p data-en="Download the official Android APK, Windows Setup EXE, and the 100% standalone GitHub Actions YML file directly from here." data-bn="অফিশিয়াল Android APK, Windows Setup EXE এবং ১০০% স্ট্যান্ডঅ্যালোন GitHub Actions YML ফাইল এখান থেকেই ডাউনলোড করুন।">Download the official Android APK, Windows Setup EXE, and the 100% standalone GitHub Actions YML file directly from here.</p>
+      </div>
+
+      <div class="dl-grid">
+        <div class="dl-card">
+          <div>
+            <div class="dl-top">
+              <div class="dl-icon">🤖</div>
+              <div>
+                <div class="dl-title-row">
+                  <h3 data-en="Android Release App" data-bn="অ্যান্ড্রয়েড অ্যাপ (APK)">Android Release App</h3>
+                  <span class="tag">APK · v2.0</span>
+                </div>
+                <p class="dl-desc" data-en="Full Flutter Android app with Firebase login, Night/Day theme, live upload progress, custom multi-slot scheduler, and delivery analytics." data-bn="ফায়ারবেস লগইন, নাইট/ডে থিম, লাইভ আপলোড প্রগ্রেস, ইচ্ছামতো অটো শিডিউলার এবং ডেলিভারি অ্যানালিটিক্সসহ সম্পূর্ণ অ্যান্ড্রয়েড অ্যাপ।">Full Flutter Android app with Firebase login, Night/Day theme, live upload progress, custom multi-slot scheduler, and delivery analytics.</p>
+              </div>
+            </div>
+          </div>
+          <div class="dl-meta">
+            <span>Android 8.0+</span>
+            <span>ARM64 / Universal</span>
+            <span>Signed Release</span>
+          </div>
+          <div class="dl-actions">
+            <a id="dlAndroidBtn" href="#" class="btn btn-primary" data-en="⬇ Download APK" data-bn="⬇ APK ডাউনলোড">⬇ Download APK</a>
+          </div>
+        </div>
+
+        <div class="dl-card">
+          <div>
+            <div class="dl-top">
+              <div class="dl-icon">🪟</div>
+              <div>
+                <div class="dl-title-row">
+                  <h3 data-en="Windows Desktop Installer" data-bn="উইন্ডোজ ডেস্কটপ ইনস্টলার (EXE)">Windows Desktop Installer</h3>
+                  <span class="tag">EXE · 64-bit</span>
+                </div>
+                <p class="dl-desc" data-en="Native Windows Setup EXE with drag-and-drop file queue, split desktop UI, HTML email preview, and instant GitHub trigger." data-bn="ড্র্যাগ-অ্যান্ড-ড্রপ ফাইল কিউ, স্প্লিট ডেস্কটপ ডিজাইন, লাইভ HTML ইমেইল প্রিভিউ এবং ইনস্ট্যান্ট সেন্ড সুবিধাসহ উইন্ডোজ সফটওয়্যার।">Native Windows Setup EXE with drag-and-drop file queue, split desktop UI, HTML email preview, and instant GitHub trigger.</p>
+              </div>
+            </div>
+          </div>
+          <div class="dl-meta">
+            <span>Windows 10 / 11</span>
+            <span>Inno Setup 6</span>
+            <span>Portable ZIP Ready</span>
+          </div>
+          <div class="dl-actions">
+            <a id="dlWindowsBtn" href="#" class="btn btn-primary" data-en="⬇ Download Setup EXE" data-bn="⬇ EXE ডাউনলোড">⬇ Download Setup EXE</a>
+            <a id="dlWindowsZipBtn" href="#" class="btn btn-outline" data-en="Portable ZIP" data-bn="পোর্টেবল ZIP">Portable ZIP</a>
+          </div>
+        </div>
+
+        <div class="dl-card">
+          <div>
+            <div class="dl-top">
+              <div class="dl-icon">⚙️</div>
+              <div>
+                <div class="dl-title-row">
+                  <h3>gmail-automation.yml</h3>
+                  <span class="tag tag-brand" data-en="Instant Built-in" data-bn="ডাইরেক্ট ডাউনলোড">Instant Built-in</span>
+                </div>
+                <p class="dl-desc" data-en="100% standalone GitHub Actions workflow. Drop into .github/workflows/ in your public repo — zero extra Python or config files needed." data-bn="১০০% স্ট্যান্ডঅ্যালোন GitHub Actions ওয়ার্কফ্লো। শুধু আপনার পাবলিক রিপোর .github/workflows/ ফোল্ডারে রাখলেই কাজ করবে।">100% standalone GitHub Actions workflow. Drop into .github/workflows/ in your public repo — zero extra Python or config files needed.</p>
+              </div>
+            </div>
+          </div>
+          <div class="dl-meta">
+            <span>workflow_dispatch</span>
+            <span>Drive Chips &gt;18 MB</span>
+            <span>BN + EN Telegram</span>
+          </div>
+          <div class="dl-actions">
+            <button id="dlYmlBtn" type="button" class="btn btn-primary" data-en="⬇ Download .yml" data-bn="⬇ .yml ডাউনলোড">⬇ Download .yml</button>
+            <button id="copyYmlBtn" type="button" class="btn btn-outline" data-en="📋 Copy YAML" data-bn="📋 কোড কপি করুন">📋 Copy YAML</button>
+          </div>
+        </div>
+
+        <div class="dl-card">
+          <div>
+            <div class="dl-top">
+              <div class="dl-icon">📘</div>
+              <div>
+                <div class="dl-title-row">
+                  <h3 data-en="Setup Manuals (BN &amp; EN)" data-bn="সেটআপ ম্যানুয়াল (বাংলা ও ইংরেজি)">Setup Manuals (BN &amp; EN)</h3>
+                  <span class="tag">PDF · 3 Pages</span>
+                </div>
+                <p class="dl-desc" data-en="Complete visual guide covering Google Cloud OAuth Refresh Token, GitHub Secrets, Telegram Bot setup, and troubleshooting." data-bn="গুগল ক্লাউড OAuth রিফ্রেশ টোকেন, গিটহাব সিক্রেটস, টেলিগ্রাম বট সেটআপ এবং সমস্যা সমাধানের সম্পূর্ণ বাংলা গাইড।">Complete visual guide covering Google Cloud OAuth Refresh Token, GitHub Secrets, Telegram Bot setup, and troubleshooting.</p>
+              </div>
+            </div>
+          </div>
+          <div class="dl-meta">
+            <span>Beginner Friendly</span>
+            <span>Step-by-Step</span>
+            <span>Meta Monjurul</span>
+          </div>
+          <div class="dl-actions">
+            <a id="dlManualBtn" href="#" class="btn btn-outline" data-en="⬇ Bangla PDF" data-bn="⬇ বাংলা PDF">⬇ Bangla PDF</a>
+            <a id="dlManualEnBtn" href="#" class="btn btn-outline" data-en="⬇ English PDF" data-bn="⬇ English PDF">⬇ English PDF</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="container">
+      <div class="sec-head">
+        <div class="sec-eyebrow" data-en="Pro Capabilities" data-bn="প্রো ফিচারসমূহ">Pro Capabilities</div>
+        <h2 data-en="Built for Reliable Cloud Email Automation" data-bn="নির্ভরযোগ্য ক্লাউড ইমেইল অটোমেশনের জন্য তৈরি">Built for Reliable Cloud Email Automation</h2>
+        <p data-en="Every tool you need to queue, route, schedule, and track automated Gmail deliveries across Android and Windows." data-bn="অ্যান্ড্রয়েড ও উইন্ডোজ থেকে ফাইল কিউ, অটো শিডিউল এবং ডেলিভারি ট্র্যাক করার সব আধুনিক ফিচার একসাথে।">Every tool you need to queue, route, schedule, and track automated Gmail deliveries across Android and Windows.</p>
+      </div>
+      <div class="feat-grid">
+        <div class="feat-card">
+          <div class="feat-ico">☁️</div>
+          <h3 data-en="Private Cloud Storage" data-bn="প্রাইভেট ক্লাউড স্টোরেজ">Private Cloud Storage</h3>
+          <p data-en="Each Firebase user gets an isolated Storage workspace with live upload progress, duplicate file guard, and automatic cleanup after delivery." data-bn="প্রতিটি ইউজারের জন্য আলাদা স্টোরেজ ফোল্ডার, লাইভ আপলোড প্রগ্রেস, ডুপ্লিকেট ফাইল গার্ড এবং মেইল যাওয়ার পর অটো ডিলিট সুবিধা।">Each Firebase user gets an isolated Storage workspace with live upload progress, duplicate file guard, and automatic cleanup after delivery.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-ico">📎</div>
+          <h3 data-en="Smart Drive Chips (&gt;18 MB)" data-bn="১৮ এমবি+ ড্রাইভ অ্যাটাচমেন্ট চিপ">Smart Drive Chips (&gt;18 MB)</h3>
+          <p data-en="Files over 18 MB automatically upload to Google Drive (Anyone with link) and attach as native Gmail Drive chips with direct download links." data-bn="১৮ এমবি-র বড় ফাইল অটোমেটিক গুগল ড্রাইভে আপলোড হয়ে Gmail-এর নেটিভ অ্যাটাচমেন্ট চিপ হিসেবে ডাইরেক্ট ডাউনলোড লিংকসহ যায়।">Files over 18 MB automatically upload to Google Drive (Anyone with link) and attach as native Gmail Drive chips with direct download links.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-ico">⏰</div>
+          <h3 data-en="Unlimited Custom Schedule Slots" data-bn="ইচ্ছামতো অটো শিডিউল স্লট">Unlimited Custom Schedule Slots</h3>
+          <p data-en="Add as many daily times as you want, pick your timezone, and choose active weekdays right inside the app. Auto Scheduler triggers your workflow automatically." data-bn="অ্যাপ থেকেই আপনার টাইমজোন ও বার অনুযায়ী ইচ্ছামতো যতগুলো খুশি সময় সেট করুন। অটো শিডিউলার সময়মতো আপনার মেইল পাঠিয়ে দেবে।">Add as many daily times as you want, pick your timezone, and choose active weekdays right inside the app. Auto Scheduler triggers your workflow automatically.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-ico">✈️</div>
+          <h3 data-en="Bangla &amp; English Telegram Reports" data-bn="বাংলা ও ইংরেজি টেলিগ্রাম রিপোর্ট">Bangla &amp; English Telegram Reports</h3>
+          <p data-en="Switch between Bangla, English, or Bilingual reports in Settings. Get delivery progress bars, file lists, and clear error reasons." data-bn="সেটিংস থেকে বাংলা, ইংরেজি বা উভয় ভাষায় টেলিগ্রাম রিপোর্ট বেছে নিন—থাকবে ডেলিভারি বার, ফাইল লিস্ট ও ব্যর্থতার কারণ।">Switch between Bangla, English, or Bilingual reports in Settings. Get delivery progress bars, file lists, and clear error reasons.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-ico">🎨</div>
+          <h3 data-en="3 HTML Email Themes + Open Tracking" data-bn="৩টি HTML থিম ও ওপেন ট্র্যাকিং">3 HTML Email Themes + Open Tracking</h3>
+          <p data-en="Send branded emails with Indigo Modern, Minimal Corporate, or Dark Creative layouts and see SEEN / UNOPENED badges in Logs." data-bn="Indigo Modern, Minimal Corporate বা Dark Creative থিমে প্রফেশনাল মেইল পাঠান এবং Logs ট্যাবে SEEN স্ট্যাটাস দেখুন।">Send branded emails with Indigo Modern, Minimal Corporate, or Dark Creative layouts and see SEEN / UNOPENED badges in Logs.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-ico">👥</div>
+          <h3 data-en="Per-Recipient Routing &amp; Groups" data-bn="আলাদা প্রাপক রাউটিং ও গ্রুপ">Per-Recipient Routing &amp; Groups</h3>
+          <p data-en="Route specific files to individual email addresses or add entire Contact Groups in one tap with instant retry on any failure." data-bn="নির্দিষ্ট ফাইল নির্দিষ্ট ইমেইলে পাঠান অথবা এক ক্লিকে পুরো কনট্যাক্ট গ্রুপ যোগ করুন—ব্যর্থ হলে Logs থেকে Retry করুন।">Route specific files to individual email addresses or add entire Contact Groups in one tap with instant retry on any failure.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="setup">
+    <div class="container">
+      <div class="sec-head">
+        <div class="sec-eyebrow" data-en="Quick Setup" data-bn="দ্রুত সেটআপ">Quick Setup</div>
+        <h2 data-en="Up &amp; Running in 4 Simple Steps" data-bn="মাত্র ৪টি সহজ ধাপে শুরু করুন">Up &amp; Running in 4 Simple Steps</h2>
+        <p data-en="No server hosting or 24/7 PC needed — everything runs securely on Cloud Automation &amp; GitHub Actions." data-bn="কোনো সার্ভার বা ২৪ ঘণ্টা পিসি চালু রাখার দরকার নেই—সবকিছু ক্লাউডেই অটোমেটিক চলবে।">No server hosting or 24/7 PC needed — everything runs securely on Cloud Automation &amp; GitHub Actions.</p>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <h3 data-en="Install App &amp; Sign Up" data-bn="অ্যাপ ইনস্টল ও রেজিস্টার">Install App &amp; Sign Up</h3>
+          <p data-en="Download the Android APK or Windows EXE above and create your account to unlock your private Cloud Storage." data-bn="উপর থেকে Android APK বা Windows EXE ইনস্টল করে অ্যাকাউন্ট খুললেই আপনার প্রাইভেট স্টোরেজ চালু হবে।">Download the Android APK or Windows EXE above and create your account to unlock your private Cloud Storage.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <h3 data-en="Upload Workflow YML" data-bn="YML ফাইল আপলোড">Upload Workflow YML</h3>
+          <p data-en="Create a public GitHub repo and upload the downloaded workflow file into the workflows folder." data-bn="একটি পাবলিক GitHub রিপো খুলে ডাউনলোড করা YML ফাইলটি workflows ফোল্ডারে আপলোড করুন।">Create a public GitHub repo and upload the downloaded workflow file into the workflows folder.</p>
+          <span class="code-pill">.github/workflows/gmail-automation.yml</span>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <h3 data-en="Add GitHub Secrets" data-bn="GitHub Secrets সেট করুন">Add GitHub Secrets</h3>
+          <p data-en="Add your Google OAuth credentials and optional Telegram Bot token inside GitHub Repo Settings &gt; Secrets." data-bn="GitHub Repo Settings &gt; Secrets-এ আপনার Google OAuth এবং Telegram Bot টোকেন যোগ করুন।">Add your Google OAuth credentials and optional Telegram Bot token inside GitHub Repo Settings &gt; Secrets.</p>
+          <span class="code-pill">GMAIL_REFRESH_TOKEN</span>
+        </div>
+        <div class="step-card">
+          <div class="step-num">4</div>
+          <h3 data-en="Queue, Schedule &amp; Send" data-bn="কিউ, শিডিউল ও সেন্ড">Queue, Schedule &amp; Send</h3>
+          <p data-en="Connect your GitHub PAT in App Settings, upload files, pick up to 5 daily times or tap Instant Send." data-bn="অ্যাপের Settings-এ GitHub টোকেন দিয়ে ফাইল আপলোড করুন এবং অটো শিডিউল বা Instant Send চাপুন।">Connect your GitHub PAT in App Settings, upload files, pick up to 5 daily times or tap Instant Send.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="container">
+      <div class="sec-head">
+        <div class="sec-eyebrow" data-en="Questions" data-bn="সাধারণ প্রশ্ন">Questions</div>
+        <h2 data-en="Frequently Asked Questions" data-bn="সচরাচর জিজ্ঞাসিত প্রশ্ন">Frequently Asked Questions</h2>
+      </div>
+      <div class="faq-list">
+        <div class="faq-item open">
+          <button class="faq-q" type="button">
+            <span data-en="What happens when a file is larger than 18 MB?" data-bn="ফাইল ১৮ এমবি-র বেশি হলে কীভাবে যাবে?">What happens when a file is larger than 18 MB?</span>
+            <span class="faq-plus">+</span>
+          </button>
+          <div class="faq-a" data-en="Files larger than 18 MB (or exceeding Gmail's cumulative attachment limit) are automatically uploaded to your Google Drive with public viewer access and embedded as native Gmail attachment chips with direct download links." data-bn="১৮ এমবি-র বড় ফাইলগুলো অটোমেটিক আপনার গুগল ড্রাইভে আপলোড হয় (Anyone with link পারমিশনসহ) এবং ইমেইলে Gmail-এর নেটিভ অ্যাটাচমেন্ট চিপ হিসেবে ডাইরেক্ট ডাউনলোড লিংকসহ চলে যায়।">Files larger than 18 MB (or exceeding Gmail's cumulative attachment limit) are automatically uploaded to your Google Drive with public viewer access and embedded as native Gmail attachment chips with direct download links.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button">
+            <span data-en="Do I need to keep my phone or PC turned on for scheduled emails?" data-bn="শিডিউল মেইল যাওয়ার জন্য কি ফোন বা পিসি চালু রাখতে হবে?">Do I need to keep my phone or PC turned on for scheduled emails?</span>
+            <span class="faq-plus">+</span>
+          </button>
+          <div class="faq-a" data-en="No. Once your files and schedule are saved to Storage, the Auto Scheduler and GitHub Actions run 100% in the cloud even when your device is offline." data-bn="না। ফাইল ও শিডিউল স্টোরেজে সেভ করার পর আপনার ফোন বা পিসি বন্ধ থাকলেও ক্লাউড থেকেই সময়মতো মেইল চলে যাবে।">No. Once your files and schedule are saved to Storage, the Auto Scheduler and GitHub Actions run 100% in the cloud even when your device is offline.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button">
+            <span data-en="Can international users receive Telegram reports in English?" data-bn="বিদেশের ইউজাররা কি ইংরেজিতে টেলিগ্রাম রিপোর্ট পাবে?">Can international users receive Telegram reports in English?</span>
+            <span class="faq-plus">+</span>
+          </button>
+          <div class="faq-a" data-en="Yes! Open the Settings tab in the app and switch Telegram Report Language to English, Bangla, or Both (BN + EN)." data-bn="হ্যাঁ! অ্যাপের Settings ট্যাব থেকে টেলিগ্রাম রিপোর্টের ভাষা বাংলা, English অথবা Both (BN + EN) যেকোনো একটি সিলেক্ট করে সেভ করা যায়।">Yes! Open the Settings tab in the app and switch Telegram Report Language to English, Bangla, or Both (BN + EN).</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button">
+            <span data-en="Is each user's file queue private?" data-bn="প্রতিটি ইউজারের ফাইল কি আলাদা ও নিরাপদ?">Is each user's file queue private?</span>
+            <span class="faq-plus">+</span>
+          </button>
+          <div class="faq-a" data-en="Yes. Every registered Firebase account is isolated under its own private Storage folder with its own GitHub repository." data-bn="হ্যাঁ। প্রতিটি ফায়ারবেস অ্যাকাউন্টের জন্য আলাদা প্রাইভেট স্টোরেজ ফোল্ডার এবং নিজস্ব গিটহাব রিপোজিটরি থাকে।">Yes. Every registered Firebase account is isolated under its own private Storage folder with its own GitHub repository.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container footer-inner">
+    <div class="footer-credit">Gmail Auto · Created by Meta Monjurul</div>
+    <div data-en="Cross-Platform Flutter App · Private Storage · GitHub Actions" data-bn="ক্রস-প্ল্যাটফর্ম ফ্লাটার অ্যাপ · প্রাইভেট স্টোরেজ · গিটহাব অ্যাকশনস">Cross-Platform Flutter App · Private Storage · GitHub Actions</div>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// DOWNLOAD LINKS CONFIG — Replace with your GitHub Releases URLs
+// ============================================================
+const DOWNLOAD_CONFIG = {
+  androidApkUrl: "https://github.com/YOUR_USERNAME/YOUR_REPO/releases/latest/download/GmailAuto-Android.apk",
+  windowsExeUrl: "https://github.com/YOUR_USERNAME/YOUR_REPO/releases/latest/download/GmailAuto-Windows-Setup.exe",
+  windowsZipUrl: "https://github.com/YOUR_USERNAME/YOUR_REPO/releases/latest/download/GmailAuto-Windows-Portable.zip",
+  manualPdfUrl:  "https://github.com/YOUR_USERNAME/YOUR_REPO/releases/latest/download/Gmail_Automation_User_Manual_Bangla.pdf",
+  manualEnPdfUrl: "https://github.com/YOUR_USERNAME/YOUR_REPO/releases/latest/download/Gmail_Automation_User_Manual_English.pdf",
+  // Leave workflowYmlUrl empty ("") to use the instant built-in .yml download below!
+  workflowYmlUrl: ""
+};
+
+const BUILTIN_WORKFLOW_YML = "name: Gmail Automation (cron-job.org & Send Now)\n\non:\n  workflow_dispatch:\n    inputs:\n      user_id:\n        description: 'Optional Firebase User ID for per-user private folder (gmail/<uid>/)'\n        required: false\n        default: ''\n      slot_time:\n        description: 'Optional schedule time slot (e.g. 14:00)'\n        required: false\n        default: ''\n      override_to:\n        description: 'Optional comma-separated recipient emails for this schedule slot'\n        required: false\n        default: ''\n      override_subject:\n        description: 'Optional custom subject for this schedule slot or one-time date'\n        required: false\n        default: ''\n      override_body:\n        description: 'Optional custom message body for this schedule slot or one-time date'\n        required: false\n        default: ''\n      override_files:\n        description: 'Optional comma-separated file keys to send for this slot/preset'\n        required: false\n        default: ''\n      keep_files:\n        description: 'If true, keep files in Storage for reuse across multiple schedules'\n        required: false\n        default: 'false'\n\njobs:\n  send-mail:\n    name: Run Gmail Automation\n    runs-on: ubuntu-latest\n    steps:\n      - name: Set up Python\n        uses: actions/setup-python@v5\n        with:\n          python-version: '3.11'\n\n      - name: Install Dependencies\n        run: pip install --quiet google-auth google-api-python-client requests pyzipper\n\n      - name: Send Email from Storage Queue\n        env:\n          GMAIL_CLIENT_ID: ${{ secrets.GMAIL_CLIENT_ID }}\n          GMAIL_CLIENT_SECRET: ${{ secrets.GMAIL_CLIENT_SECRET }}\n          GMAIL_REFRESH_TOKEN: ${{ secrets.GMAIL_REFRESH_TOKEN }}\n          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}\n          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}\n          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}\n          INPUT_USER_ID: ${{ github.event.inputs.user_id || '' }}\n          INPUT_SLOT_TIME: ${{ github.event.inputs.slot_time || '' }}\n          INPUT_OVERRIDE_TO: ${{ github.event.inputs.override_to || '' }}\n          INPUT_OVERRIDE_SUBJECT: ${{ github.event.inputs.override_subject || '' }}\n          INPUT_OVERRIDE_BODY: ${{ github.event.inputs.override_body || '' }}\n          INPUT_OVERRIDE_FILES: ${{ github.event.inputs.override_files || '' }}\n          INPUT_KEEP_FILES: ${{ github.event.inputs.keep_files || 'false' }}\n        run: |\n          python - << 'PY'\n          from __future__ import annotations\n\n          import base64\n          import html\n          import json\n          import mimetypes\n          import os\n          import random\n          import time\n          import re\n          import sys\n          import tempfile\n          import uuid\n          from datetime import datetime, timedelta, timezone\n          from email.message import EmailMessage\n          from email.utils import formataddr\n          from pathlib import Path\n          from urllib.parse import quote\n\n          import requests\n          from google.auth.transport.requests import Request\n          from google.oauth2.credentials import Credentials\n          from googleapiclient.discovery import build\n          from googleapiclient.http import MediaFileUpload\n\n          R2_WORKER_URL = \"https://gmail-auto.graphics21-bd.workers.dev\"\n          R2_DELETE_PROTOCOL = \"r2-delete-v1\"\n          ACTIVE_USER_KEY = \"gmail/active_user.json\"\n          MAX_DIRECT_ATTACHMENT_BYTES = 18 * 1024 * 1024  # 18 MB cumulative Gmail budget\n          MAX_QUEUE_FILES = 100\n          MAX_HISTORY_ENTRIES = 50\n          SCOPES = [\n              \"https://www.googleapis.com/auth/gmail.send\",\n              \"https://www.googleapis.com/auth/drive.file\",\n          ]\n\n          def build_r2_url(key: str) -> str:\n              encoded = \"/\".join(quote(p, safe=\"\") for p in key.lstrip(\"/\").split(\"/\"))\n              return f\"{R2_WORKER_URL.rstrip('/')}/{encoded}\"\n\n          def r2_get_json(key: str, default: dict) -> dict:\n              resp = requests.get(build_r2_url(key), timeout=60)\n              if resp.status_code == 404:\n                  return default\n              resp.raise_for_status()\n              return resp.json()\n\n          def r2_put_json(key: str, data: dict) -> None:\n              body = json.dumps(data, indent=2, ensure_ascii=False).encode(\"utf-8\")\n              resp = requests.post(\n                  f\"{R2_WORKER_URL.rstrip('/')}/\",\n                  headers={\n                      \"X-File-Name\": key,\n                      \"X-File-Type\": \"application/json\",\n                  },\n                  data=body,\n                  timeout=60,\n              )\n              resp.raise_for_status()\n\n          def resolve_folder_prefix() -> str:\n              uid = re.sub(r\"[^a-zA-Z0-9_-]\", \"\", os.environ.get(\"INPUT_USER_ID\", \"\").strip())\n              if not uid:\n                  active = r2_get_json(ACTIVE_USER_KEY, {})\n                  uid = re.sub(r\"[^a-zA-Z0-9_-]\", \"\", str(active.get(\"uid\", \"\")).strip())\n              if uid:\n                  candidate = f\"gmail/{uid}/queue.json\"\n                  if r2_get_json(candidate, {}):\n                      return f\"gmail/{uid}/\"\n              return \"gmail/\"\n\n          def send_alert(tg_html: str, discord_text: str) -> None:\n              tg_token = os.environ.get(\"TELEGRAM_BOT_TOKEN\", \"\").strip()\n              tg_chat = os.environ.get(\"TELEGRAM_CHAT_ID\", \"\").strip()\n              if tg_token and tg_chat:\n                  try:\n                      requests.post(\n                          f\"https://api.telegram.org/bot{tg_token}/sendMessage\",\n                          json={\n                              \"chat_id\": tg_chat,\n                              \"text\": tg_html,\n                              \"parse_mode\": \"HTML\",\n                              \"disable_web_page_preview\": True,\n                          },\n                          timeout=20,\n                      )\n                  except Exception as exc:\n                      print(f\"[Telegram Warning] {exc}\")\n\n              discord_url = os.environ.get(\"DISCORD_WEBHOOK_URL\", \"\").strip()\n              if discord_url:\n                  try:\n                      requests.post(discord_url, json={\"content\": discord_text}, timeout=20)\n                  except Exception as exc:\n                      print(f\"[Discord Warning] {exc}\")\n\n          def explain_error_bn(exc: Exception) -> str:\n              raw = str(exc)\n              low = raw.lower()\n              if \"missing gmail_client_id\" in low:\n                  return \"GitHub Secrets-\u098f Google OAuth \u09a4\u09a5\u09cd\u09af (Client ID / Secret / Refresh Token) \u09b8\u09c7\u099f \u0995\u09b0\u09be \u09a8\u09c7\u0987\u0964\"\n              if \"invalid_grant\" in low or \"token has been expired\" in low:\n                  return \"Google OAuth Refresh Token-\u098f\u09b0 \u09ae\u09c7\u09df\u09be\u09a6 \u09b6\u09c7\u09b7 \u09ac\u09be \u09ac\u09be\u09a4\u09bf\u09b2 \u09b9\u09df\u09c7 \u0997\u09c7\u099b\u09c7\u2014\u09a8\u09a4\u09c1\u09a8 \u099f\u09cb\u0995\u09c7\u09a8 \u09b8\u09c7\u099f \u0995\u09b0\u09a4\u09c7 \u09b9\u09ac\u09c7\u0964\"\n              if \"404\" in low and \"workers.dev\" in low:\n                  return \"\u09b8\u09cd\u099f\u09cb\u09b0\u09c7\u099c\u09c7 \u09ab\u09be\u0987\u09b2\u099f\u09bf \u0996\u09c1\u0981\u099c\u09c7 \u09aa\u09be\u0993\u09df\u09be \u09af\u09be\u09df\u09a8\u09bf (\u09b9\u09df\u09a4\u09cb \u0986\u0997\u09c7 \u09ae\u09c1\u099b\u09c7 \u09ab\u09c7\u09b2\u09be \u09b9\u09df\u09c7\u099b\u09c7)\u0964\"\n              if \"r2 v19 delete not verified\" in low:\n                  return \"\u09ae\u09c7\u0987\u09b2 \u0997\u09c7\u099b\u09c7, \u0995\u09bf\u09a8\u09cd\u09a4\u09c1 \u09b8\u09cd\u099f\u09cb\u09b0\u09c7\u099c \u09a5\u09c7\u0995\u09c7 \u09ab\u09be\u0987\u09b2 \u09a1\u09bf\u09b2\u09bf\u099f \u09ad\u09c7\u09b0\u09bf\u09ab\u09be\u0987 \u09b9\u09df\u09a8\u09bf\u0964\"\n              if \"quota\" in low or \"storage\" in low:\n                  return \"Google Drive \u0985\u09a5\u09ac\u09be \u09b8\u09cd\u099f\u09cb\u09b0\u09c7\u099c \u0995\u09cb\u099f\u09be \u09aa\u09c2\u09b0\u09cd\u09a3 \u09b9\u09df\u09c7 \u0997\u09c7\u099b\u09c7\u0964\"\n              if \"timeout\" in low or \"connection\" in low:\n                  return \"\u09a8\u09c7\u099f\u0993\u09df\u09be\u09b0\u09cd\u0995 \u09ac\u09be \u09b8\u09be\u09b0\u09cd\u09ad\u09be\u09b0 \u0995\u09be\u09a8\u09c7\u0995\u09b6\u09a8 \u099f\u09be\u0987\u09ae\u0986\u0989\u099f \u09b9\u09df\u09c7\u099b\u09c7\u0964\"\n              return \"\u0985\u09aa\u09cd\u09b0\u09a4\u09cd\u09af\u09be\u09b6\u09bf\u09a4 \u09b8\u09be\u09b0\u09cd\u09ad\u09be\u09b0 \u09ac\u09be API \u09a4\u09cd\u09b0\u09c1\u099f\u09bf \u0998\u099f\u09c7\u099b\u09c7\u0964\"\n\n          def explain_error_en(exc: Exception) -> str:\n              raw = str(exc)\n              low = raw.lower()\n              if \"missing gmail_client_id\" in low:\n                  return \"Google OAuth secrets (Client ID / Secret / Refresh Token) are not set in GitHub Secrets.\"\n              if \"invalid_grant\" in low or \"token has been expired\" in low:\n                  return \"Google OAuth Refresh Token has expired or been revoked \u2014 please generate a new token.\"\n              if \"404\" in low and \"workers.dev\" in low:\n                  return \"File not found in Storage (it may have already been removed).\"\n              if \"r2 v19 delete not verified\" in low:\n                  return \"Email was sent, but Storage file deletion could not be verified.\"\n              if \"quota\" in low or \"storage\" in low:\n                  return \"Google Drive or Storage quota has been exceeded.\"\n              if \"timeout\" in low or \"connection\" in low:\n                  return \"Network or server connection timed out.\"\n              return \"An unexpected server or API error occurred.\"\n\n          def get_creds() -> Credentials:\n              cid = os.environ.get(\"GMAIL_CLIENT_ID\", \"\").strip()\n              csec = os.environ.get(\"GMAIL_CLIENT_SECRET\", \"\").strip()\n              rtok = os.environ.get(\"GMAIL_REFRESH_TOKEN\", \"\").strip()\n              if not all([cid, csec, rtok]):\n                  raise RuntimeError(\"Missing GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET, or GMAIL_REFRESH_TOKEN secret.\")\n              creds = Credentials(\n                  token=None,\n                  refresh_token=rtok,\n                  token_uri=\"https://oauth2.googleapis.com/token\",\n                  client_id=cid,\n                  client_secret=csec,\n                  scopes=SCOPES,\n              )\n              creds.refresh(Request())\n              return creds\n\n          def download_from_r2(file_name: str, dest_dir: Path, file_url: str = \"\") -> tuple[Path, str]:\n              target_url = file_url.strip() if file_url.strip() else build_r2_url(file_name)\n              resp = requests.get(target_url, stream=True, timeout=180)\n              resp.raise_for_status()\n              dest_path = dest_dir / Path(file_name).name\n              with dest_path.open(\"wb\") as f:\n                  for chunk in resp.iter_content(chunk_size=1024 * 1024):\n                      if chunk:\n                          f.write(chunk)\n              return dest_path, target_url\n\n          def delete_from_r2(file_name: str, file_url: str = \"\") -> None:\n              target_url = file_url.strip() if file_url.strip() else build_r2_url(file_name)\n              resp = requests.delete(\n                  f\"{R2_WORKER_URL.rstrip('/')}/\",\n                  headers={\n                      \"Content-Type\": \"application/json\",\n                      \"X-R2-Delete-Protocol\": R2_DELETE_PROTOCOL,\n                  },\n                  json={\"url\": target_url},\n                  timeout=60,\n              )\n              resp.raise_for_status()\n              payload = resp.json()\n              if not payload.get(\"ok\") or not payload.get(\"absent\"):\n                  raise RuntimeError(f\"R2 v19 delete not verified for {file_name}: {payload}\")\n\n          def upload_to_drive(drive_service, file_path: Path) -> str:\n              mime_type, _ = mimetypes.guess_type(str(file_path))\n              media = MediaFileUpload(str(file_path), mimetype=mime_type or \"application/octet-stream\", resumable=True)\n              created = drive_service.files().create(\n                  body={\"name\": file_path.name},\n                  media_body=media,\n                  fields=\"id\",\n              ).execute()\n              file_id = created[\"id\"]\n              drive_service.permissions().create(\n                  fileId=file_id,\n                  body={\"type\": \"anyone\", \"role\": \"reader\", \"allowFileDiscovery\": False},\n                  fields=\"id\",\n              ).execute()\n              # Direct download link with public 'Anyone with the link' access (no permission prompt)\n              return f\"https://drive.google.com/uc?export=download&id={file_id}\"\n\n          def build_html_email(subject: str, body_text: str, signature: str, drive_links: list[tuple[str, str, int]], pixel_url: str = '', email_theme: str = 'indigo') -> str:\n              esc = html.escape\n              t = (email_theme or 'indigo').strip().lower()\n              if t == 'dark':\n                  outer_bg, card_bg, border_c = '#0f1115', '#181a20', '#2d313d'\n                  hdr_style = 'background:#232734;color:#ffffff;border-bottom:2px solid #5B7CFA;'\n                  body_c, sig_c, accent_c = '#e5e7eb', '#9ca3af', '#5B7CFA'\n                  d_bg, d_bd = '#222530', '#323746'\n              elif t == 'corporate':\n                  outer_bg, card_bg, border_c = '#f8fafc', '#ffffff', '#e2e8f0'\n                  hdr_style = 'background:#ffffff;color:#0f172a;border-top:4px solid #0f172a;border-bottom:1px solid #e2e8f0;'\n                  body_c, sig_c, accent_c = '#1e293b', '#475569', '#0f172a'\n                  d_bg, d_bd = '#f8fafc', '#e2e8f0'\n              else:\n                  outer_bg, card_bg, border_c = '#f3f4f6', '#ffffff', '#e5e7eb'\n                  hdr_style = 'background:#4A5FD0;color:#ffffff;'\n                  body_c, sig_c, accent_c = '#1f2937', '#4b5563', '#4A5FD0'\n                  d_bg, d_bd = '#f4f6ff', '#dbe2ff'\n\n              body_html = esc(body_text.strip()).replace(\"\\n\", \"<br>\")\n              sig_html = \"\"\n              if signature.strip():\n                  sig_lines = esc(signature.strip()).replace(\"\\n\", \"<br>\")\n                  sig_html = (\n                      f'<div style=\"margin-top:24px;padding-top:14px;border-top:1px solid {border_c};'\n                      f'color:{sig_c};font-size:13px;line-height:1.6;\">{sig_lines}</div>'\n                  )\n              drive_html = \"\"\n              if drive_links:\n                  chips = []\n                  for name, link, sb in drive_links:\n                      mb = f\"{sb / 1048576:.1f} MB\"\n                      chips.append(\n                          '<div class=\"gmail_chip gmail_drive_chip\" style=\"width:100%;max-width:420px;'\n                          'background-color:#f5f5f5;padding:7px 10px;margin:6px 0;color:#222222;'\n                          'font-family:Arial,sans-serif;font-weight:bold;font-size:13px;'\n                          'border:1px solid #dddddd;border-radius:6px;line-height:1.2;\">'\n                          f'<a href=\"{esc(link)}\" target=\"_blank\" style=\"display:inline-block;max-width:100%;'\n                          'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none;'\n                          'border:none;color:#1155cc;\">'\n                          '<img style=\"vertical-align:middle;border:none;margin-right:6px;\" '\n                          'src=\"https://ssl.gstatic.com/docs/doclist/images/icon_10_generic_list.png\" alt=\"\" />'\n                          f'<span dir=\"ltr\" style=\"vertical-align:middle;\">{esc(name)} ({mb})</span>'\n                          '</a></div>'\n                      )\n                  drive_html = '<div style=\"margin-top:18px;\">' + \"\".join(chips) + '</div>'\n              return (\n                  f'<!DOCTYPE html><html><body style=\"margin:0;padding:20px;background:{outer_bg};'\n                  'font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial,sans-serif;\">'\n                  f'<div style=\"max-width:620px;margin:0 auto;background:{card_bg};border-radius:12px;'\n                  f'border:1px solid {border_c};overflow:hidden;\">'\n                  f'<div style=\"{hdr_style}padding:16px 24px;font-size:16px;font-weight:700;\">'\n                  f'{esc(subject)}</div>'\n                  f'<div style=\"padding:24px;color:{body_c};font-size:14.5px;line-height:1.65;\">'\n                  f'{body_html}{drive_html}{sig_html}'\n                  + (f'<img src=\"{esc(pixel_url)}\" width=\"1\" height=\"1\" alt=\"\" style=\"display:block;border:0;opacity:0;\" />' if pixel_url else '')\n                  + '</div></div></body></html>'\n              )\n\n          def append_history(history_key: str, status: str, trigger: str, subject: str, count: int, files_sent: list[str], message: str, track_id: str = '', delivered_files: list[dict] | None = None) -> None:\n              try:\n                  history = r2_get_json(history_key, {\"logs\": []})\n                  logs = history.get(\"logs\", [])\n                  logs.insert(0, {\n                      \"timestamp\": datetime.now(timezone.utc).isoformat(),\n                      \"status\": status,\n                      \"trigger\": trigger,\n                      \"subject\": subject,\n                      \"recipients_count\": count,\n                      \"files_sent\": files_sent,\n                      \"delivered_files\": delivered_files or [],\n                      \"message\": message,\n                      \"track_id\": track_id,\n                  })\n                  history[\"logs\"] = logs[:MAX_HISTORY_ENTRIES]\n                  r2_put_json(history_key, history)\n              except Exception as exc:\n                  print(f\"[History Warning] Could not save history to R2: {exc}\")\n\n          def send_one_email(\n              gmail_service,\n              drive_service,\n              drive_cache: dict[str, str],\n              to_addrs: list[str],\n              cc_addrs: list[str],\n              bcc_addrs: list[str],\n              subject: str,\n              body_text: str,\n              signature: str,\n              use_html_email: bool,\n              file_records: list[dict],\n              pixel_url: str = '',\n              from_header: str = '',\n              email_theme: str = 'indigo',\n          ) -> tuple[str, list[str], list[tuple[str, str]]]:\n              attached: list[tuple[Path, str]] = []\n              attached_total_bytes = 0\n              drive_links: list[tuple[str, str, int]] = []\n\n              # Strict All-or-Nothing (Zero Mix, Zero Duplicate):\n              # - If total batch <= 18 MB -> ALL files go ONLY as Gmail attachments at bottom\n              # - If total batch > 18 MB  -> ALL files go ONLY as Google Drive attachment chips\n              total_batch_bytes = sum(rec[\"size\"] for rec in file_records)\n              use_all_drive_chips = total_batch_bytes > MAX_DIRECT_ATTACHMENT_BYTES\n              for rec in file_records:\n                  local_file: Path = rec[\"path\"]\n                  size_b: int = rec[\"size\"]\n                  key: str = rec[\"name\"]\n                  clean_name = re.sub(r\"^\\d{10,14}_\", \"\", local_file.name) or local_file.name\n                  if use_all_drive_chips:\n                      if key not in drive_cache:\n                          print(f\"[Drive] Uploading {clean_name} ({size_b / 1048576:.1f} MB) -> public direct link\")\n                          drive_cache[key] = upload_to_drive(drive_service, local_file)\n                      drive_links.append((clean_name, drive_cache[key], size_b))\n                  else:\n                      attached.append((local_file, clean_name))\n                      attached_total_bytes += size_b\n\n              msg = EmailMessage()\n              if from_header:\n                  msg[\"From\"] = from_header\n              msg[\"Subject\"] = subject\n              msg[\"To\"] = \", \".join(to_addrs)\n              if cc_addrs:\n                  msg[\"Cc\"] = \", \".join(cc_addrs)\n              if bcc_addrs:\n                  msg[\"Bcc\"] = \", \".join(bcc_addrs)\n\n              plain_body = body_text.strip()\n              if drive_links:\n                  lines = [\"\", \"\", \"--- Large Files (Google Drive Links) ---\"]\n                  for name, link, sb in drive_links:\n                      lines.append(f\"- {name} ({sb / 1048576:.1f} MB): {link}\")\n                  plain_body += \"\\n\".join(lines)\n              if signature.strip():\n                  plain_body += f\"\\n\\n--\\n{signature.strip()}\"\n              msg.set_content(plain_body)\n\n              if use_html_email or drive_links:\n                  html_doc = build_html_email(subject, body_text, signature, drive_links, pixel_url=pixel_url, email_theme=email_theme)\n                  msg.add_alternative(html_doc, subtype=\"html\")\n\n              for path, clean_name in attached:\n                  mt, _ = mimetypes.guess_type(str(path))\n                  maintype, subtype = (mt or \"application/octet-stream\").split(\"/\", 1)\n                  with path.open(\"rb\") as f:\n                      msg.add_attachment(f.read(), maintype=maintype, subtype=subtype, filename=clean_name)\n\n              raw = base64.urlsafe_b64encode(msg.as_bytes()).decode(\"utf-8\")\n              res = gmail_service.users().messages().send(userId=\"me\", body={\"raw\": raw}).execute()\n              msg_id = res.get(\"id\", \"unknown\")\n              sent_names = [r[\"path\"].name for r in file_records]\n              return msg_id, sent_names, [(n, l) for n, l, _ in drive_links]\n\n          def maybe_bundle_protected_zip(file_records: list[dict], dest_dir: Path, zip_enabled: bool, zip_password: str) -> list[dict]:\n              if not zip_enabled or not zip_password or not file_records:\n                  return file_records\n              import pyzipper\n              zip_path = dest_dir / \"GmailAuto_Protected.zip\"\n              with pyzipper.AESZipFile(zip_path, \"w\", compression=pyzipper.ZIP_DEFLATED, encryption=pyzipper.WZ_AES) as zf:\n                  zf.setpassword(zip_password.encode(\"utf-8\"))\n                  for rec in file_records:\n                      p: Path = rec[\"path\"]\n                      zf.write(p, arcname=p.name)\n              print(f\"[ZIP] Bundled {len(file_records)} file(s) into AES-256 encrypted {zip_path.name}\")\n              return [{\n                  \"name\": \"GmailAuto_Protected.zip\",\n                  \"url\": \"\",\n                  \"path\": zip_path,\n                  \"size\": zip_path.stat().st_size,\n                  \"targets\": [],\n              }]\n\n          def main() -> int:\n              slot_time = os.environ.get(\"INPUT_SLOT_TIME\", \"\").strip()\n              trigger = f\"schedule ({slot_time})\" if slot_time else os.environ.get(\"GITHUB_EVENT_NAME\", \"workflow_dispatch\")\n              prefix = resolve_folder_prefix()\n              queue_key = f\"{prefix}queue.json\"\n              history_key = f\"{prefix}history.json\"\n              track_uid = prefix.split('/')[1] if len(prefix.strip('/').split('/')) > 1 else 'default'\n              track_id = uuid.uuid4().hex[:12]\n              pixel_url = f\"{R2_WORKER_URL.rstrip('/')}/track/{track_uid}/{track_id}.gif\"\n              print(f\"[R2 Scope] Using private folder: {prefix}\")\n\n              queue = r2_get_json(queue_key, {})\n\n              override_raw = os.environ.get(\"INPUT_OVERRIDE_TO\", \"\").strip()\n              if override_raw:\n                  to_list = [e.strip() for e in re.split(r\"[,;\\n]+\", override_raw) if e.strip()]\n              else:\n                  to_list = [e.strip() for e in queue.get(\"to\", []) if str(e).strip()]\n              cc_list = [e.strip() for e in queue.get(\"cc\", []) if str(e).strip()]\n              bcc_list = [e.strip() for e in queue.get(\"bcc\", []) if str(e).strip()]\n              if not to_list:\n                  msg = f\"No 'To' recipients saved in {queue_key} yet. Skipping.\"\n                  print(f\"[Skip] {msg}\")\n                  append_history(history_key, \"skipped\", trigger, str(queue.get(\"subject\") or \"\"), 0, [], msg)\n                  return 0\n\n              all_queue_files = queue.get(\"files\", [])[:MAX_QUEUE_FILES]\n              override_files_raw = os.environ.get(\"INPUT_OVERRIDE_FILES\", \"\").strip()\n              if override_files_raw:\n                  wanted_set = {f.strip() for f in re.split(r\"[,;\\n]+\", override_files_raw) if f.strip()}\n                  queued_files = [\n                      item for item in all_queue_files\n                      if (item[\"name\"] if isinstance(item, dict) else str(item)) in wanted_set\n                  ]\n              else:\n                  queued_files = [\n                      item for item in all_queue_files\n                      if not isinstance(item, dict) or item.get(\"selected\", True)\n                  ]\n              sender_name = str(queue.get(\"sender_name\") or \"\").strip()\n              override_subject = os.environ.get(\"INPUT_OVERRIDE_SUBJECT\", \"\").strip()\n              override_body = os.environ.get(\"INPUT_OVERRIDE_BODY\", \"\").strip()\n              subject = override_subject or str(queue.get(\"subject\") or \"Daily Automated Delivery\")\n              body_text = override_body or str(queue.get(\"body\") or \"\")\n              signature = str(queue.get(\"signature\") or \"\")\n              use_html_email = bool(queue.get(\"use_html_email\", True))\n              email_theme = str(queue.get(\"email_theme\") or \"indigo\").strip()\n              drip_delay_enabled = bool(queue.get(\"drip_delay_enabled\", False))\n              drip_delay_sec = max(2, min(30, int(queue.get(\"drip_delay_seconds\") or 5)))\n              zip_protect_enabled = bool(queue.get(\"zip_protect_enabled\", False))\n              zip_password = str(queue.get(\"zip_password\") or \"\").strip()\n\n              try:\n                  creds = get_creds()\n                  gmail = build(\"gmail\", \"v1\", credentials=creds, cache_discovery=False)\n                  from_header = \"\"\n                  if sender_name:\n                      try:\n                          profile_email = gmail.users().getProfile(userId=\"me\").execute().get(\"emailAddress\", \"\")\n                          if profile_email:\n                              from_header = formataddr((sender_name, profile_email))\n                      except Exception:\n                          pass\n                  drive = build(\"drive\", \"v3\", credentials=creds, cache_discovery=False)\n                  drive_cache: dict[str, str] = {}\n                  downloaded: list[dict] = []\n\n                  with tempfile.TemporaryDirectory(prefix=\"r2_dl_\") as tmp_dir:\n                      tmp_path = Path(tmp_dir)\n                      for item in queued_files:\n                          fname = item[\"name\"] if isinstance(item, dict) else str(item)\n                          furl = item.get(\"url\", \"\") if isinstance(item, dict) else \"\"\n                          targets = [\n                              str(t).strip() for t in (item.get(\"target_emails\", []) if isinstance(item, dict) else [])\n                              if str(t).strip()\n                          ]\n                          print(f\"[R2] Downloading {fname}...\")\n                          local_file, resolved_url = download_from_r2(fname, tmp_path, file_url=furl)\n                          downloaded.append({\n                              \"name\": fname,\n                              \"url\": resolved_url,\n                              \"path\": local_file,\n                              \"size\": local_file.stat().st_size,\n                              \"targets\": targets,\n                          })\n\n                      has_per_mail_routing = any(len(r[\"targets\"]) > 0 for r in downloaded)\n                      report_blocks: list[str] = []\n                      all_drive_links: list[tuple[str, str]] = []\n                      sent_msg_ids: list[str] = []\n\n                      if not has_per_mail_routing and not (drip_delay_enabled and len(to_list) > 1):\n                          payload_files = maybe_bundle_protected_zip(downloaded, tmp_path, zip_protect_enabled, zip_password)\n                          msg_id, sent_names, d_links = send_one_email(\n                              gmail, drive, drive_cache,\n                              to_list, cc_list, bcc_list,\n                              subject, body_text, signature, use_html_email, payload_files, pixel_url=pixel_url, from_header=from_header, email_theme=email_theme,\n                          )\n                          sent_msg_ids.append(msg_id)\n                          all_drive_links.extend(d_links)\n                      else:\n                          for idx_r, rcpt in enumerate(to_list):\n                              if drip_delay_enabled and idx_r > 0:\n                                  wait_s = random.uniform(max(1.5, drip_delay_sec - 1.5), drip_delay_sec + 2.0)\n                                  print(f\"[Drip] Waiting {wait_s:.1f}s before sending to {rcpt}...\")\n                                  time.sleep(wait_s)\n                              rcpt_files = [r for r in downloaded if not r[\"targets\"] or rcpt in r[\"targets\"]]\n                              rcpt_payload = maybe_bundle_protected_zip(rcpt_files, tmp_path, zip_protect_enabled, zip_password)\n                              msg_id, sent_names, d_links = send_one_email(\n                                  gmail, drive, drive_cache,\n                                  [rcpt], cc_list, bcc_list,\n                                  subject, body_text, signature, use_html_email, rcpt_payload, pixel_url=pixel_url, from_header=from_header, email_theme=email_theme,\n                              )\n                              sent_msg_ids.append(msg_id)\n                              for pair in d_links:\n                                  if pair not in all_drive_links:\n                                      all_drive_links.append(pair)\n                              files_str = \", \".join(sent_names) if sent_names else \"\u0995\u09cb\u09a8\u09cb \u09ab\u09be\u0987\u09b2 \u09a8\u09c7\u0987\"\n                              report_blocks.append(f\"\u2022 {rcpt} \u2192 {files_str}\")\n\n                  keep_files = os.environ.get(\"INPUT_KEEP_FILES\", \"false\").strip().lower() == \"true\"\n                  if not keep_files and queue.get(\"delete_r2_after_send\", False):\n                      for rec in downloaded:\n                          try:\n                              delete_from_r2(rec[\"name\"], file_url=rec[\"url\"])\n                              print(f\"[Storage] Verified delete: {rec['name']}\")\n                          except Exception as exc:\n                              print(f\"[Storage Warning] Could not delete {rec['name']}: {exc}\")\n\n                  if not keep_files and queue.get(\"clear_queue_after_send\", True):\n                      sent_keys = {rec[\"name\"] for rec in downloaded}\n                      queue[\"files\"] = [\n                          item for item in all_queue_files\n                          if (item[\"name\"] if isinstance(item, dict) else str(item)) not in sent_keys\n                      ]\n                      queue[\"updated_at\"] = datetime.now(timezone.utc).isoformat()\n                      r2_put_json(queue_key, queue)\n\n                  sent_file_names = [r[\"path\"].name for r in downloaded]\n                  delivered_meta = [\n                      {\n                          \"name\": r[\"name\"],\n                          \"url\": r[\"url\"],\n                          \"size_bytes\": r[\"size\"],\n                          \"uploaded_at\": datetime.now(timezone.utc).isoformat(),\n                      }\n                      for r in downloaded\n                  ]\n                  total_rec = len(to_list) + len(cc_list) + len(bcc_list)\n                  summary = f\"Sent {len(sent_msg_ids)} email(s) to {total_rec} recipient(s) with {len(sent_file_names)} file(s).\"\n                  append_history(history_key, \"success\", trigger, subject, total_rec, sent_file_names, summary, track_id=track_id if use_html_email else \"\", delivered_files=delivered_meta)\n\n                  report_lang = str(queue.get(\"report_lang\", \"bn\")).strip().lower()\n                  if report_lang not in (\"bn\", \"en\", \"both\"):\n                      report_lang = \"bn\"\n                  bd_time = (datetime.now(timezone.utc) + timedelta(hours=6)).strftime(\"%d %b %Y \u00b7 %I:%M %p (BD)\")\n                  utc_time = datetime.now(timezone.utc).strftime(\"%d %b %Y \u00b7 %I:%M %p (UTC)\")\n                  esc = html.escape\n                  attach_cnt = max(0, len(sent_file_names) - len(all_drive_links))\n\n                  def _build_success_bn() -> list[str]:\n                      lines = [\n                          \"\ud83d\udcca <b>\u09ae\u09c7\u0987\u09b2 \u09a1\u09c7\u09b2\u09bf\u09ad\u09be\u09b0\u09bf \u09b0\u09bf\u09aa\u09cb\u09b0\u09cd\u099f</b>\",\n                          \"\ud83d\udc4b <b>\u09b9\u09cd\u09af\u09be\u09b2\u09cb \u09ae\u09bf\u09b2\u09a8 \u09ad\u09be\u0987</b>\",\n                          \"\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\",\n                          \"\u2705 <b>\u09b8\u09cd\u099f\u09cd\u09af\u09be\u099f\u09be\u09b8:</b> \u09b8\u09ab\u09b2\u09ad\u09be\u09ac\u09c7 \u09aa\u09be\u09a0\u09be\u09a8\u09cb \u09b9\u09df\u09c7\u099b\u09c7\",\n                          f\"\ud83d\udcc5 <b>\u09b8\u09ae\u09df:</b> {esc(bd_time)}\",\n                          f\"\ud83d\udcdd <b>\u09ac\u09bf\u09b7\u09df:</b> {esc(subject)}\",\n                          f\"\ud83d\udc65 <b>\u09aa\u09cd\u09b0\u09be\u09aa\u0995:</b> {esc(', '.join(to_list))}\",\n                      ]\n                      if cc_list:\n                          lines.append(f\"\ud83d\udce9 <b>CC:</b> {esc(', '.join(cc_list))}\")\n                      if bcc_list:\n                          lines.append(f\"\ud83d\udd12 <b>BCC:</b> {esc(', '.join(bcc_list))}\")\n                      lines.append(f\"\ud83d\udcce <b>\u0985\u09cd\u09af\u09be\u099f\u09be\u099a\u09ae\u09c7\u09a8\u09cd\u099f:</b> {attach_cnt} \u099f\u09bf \u00b7 <b>\u09a1\u09cd\u09b0\u09be\u0987\u09ad \u099a\u09bf\u09aa:</b> {len(all_drive_links)} \u099f\u09bf\")\n                      if has_per_mail_routing:\n                          lines.append(\"\ud83d\udcc1 <b>\u09ae\u09c7\u0987\u09b2 \u0985\u09a8\u09c1\u09af\u09be\u09df\u09c0 \u09ab\u09be\u0987\u09b2:</b>\")\n                          for blk in report_blocks:\n                              lines.append(f\"  {esc(blk)}\")\n                      else:\n                          lines.append(\"\ud83d\udcc1 <b>\u09aa\u09be\u09a0\u09be\u09a8\u09cb \u09ab\u09be\u0987\u09b2:</b>\")\n                          if sent_file_names:\n                              for fn in sent_file_names:\n                                  lines.append(f\"  \u2022 {esc(fn)}\")\n                          else:\n                              lines.append(\"  \u2022 \u0995\u09cb\u09a8\u09cb \u09ab\u09be\u0987\u09b2 \u09a8\u09c7\u0987\")\n                      if all_drive_links:\n                          lines.append(\"\ud83d\udd17 <b>\u09a1\u09be\u0987\u09b0\u09c7\u0995\u09cd\u099f \u09a1\u09be\u0989\u09a8\u09b2\u09cb\u09a1 \u09b2\u09bf\u0982\u0995:</b>\")\n                          for n, l in all_drive_links:\n                              lines.append(f'  \u2022 <a href=\"{esc(l)}\">{esc(n)}</a>')\n                      lines.extend([\n                          \"\ud83c\udfaf <b>\u09a1\u09c7\u09b2\u09bf\u09ad\u09be\u09b0\u09bf \u09b8\u09cd\u099f\u09cd\u09af\u09be\u099f\u09be\u09b8 (100%)</b>\",\n                          \"\u2b1c\u2b1c\u2b1c\u2b1c\u2b1c\u2b1c\u2b1c\u2b1c\u2b1c\u2b1c 100%\",\n                          \"\ud83d\udd04 <i>\u09ac\u09bf\u09b8\u09cd\u09a4\u09be\u09b0\u09bf\u09a4 \u09b0\u09bf\u09aa\u09cb\u09b0\u09cd\u099f \u0985\u09cd\u09af\u09be\u09aa\u09c7\u09b0 Logs \u099f\u09cd\u09af\u09be\u09ac\u09c7</i>\",\n                      ])\n                      return lines\n\n                  def _build_success_en() -> list[str]:\n                      lines = [\n                          \"\ud83d\udcca <b>Email Delivery Report</b>\",\n                          f\"\ud83d\udc4b <b>Hello {esc(sender_name or 'there')}</b>\",\n                          \"\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\",\n                          \"\u2705 <b>Status:</b> Delivered successfully\",\n                          f\"\ud83d\udcc5 <b>Time:</b> {esc(utc_time)}\",\n                          f\"\ud83d\udcdd <b>Subject:</b> {esc(subject)}\",\n                          f\"\ud83d\udc65 <b>Recipients:</b> {esc(', '.join(to_list))}\",\n                      ]\n                      if cc_list:\n                          lines.append(f\"\ud83d\udce9 <b>CC:</b> {esc(', '.join(cc_list))}\")\n                      if bcc_list:\n                          lines.append(f\"\ud83d\udd12 <b>BCC:</b> {esc(', '.join(bcc_list))}\")\n                      lines.append(f\"\ud83d\udcce <b>Attachments:</b> {attach_cnt} \u00b7 <b>Drive Chips:</b> {len(all_drive_links)}\")\n                      if has_per_mail_routing:\n                          lines.append(\"\ud83d\udcc1 <b>Files by Recipient:</b>\")\n                          for blk in report_blocks:\n                              lines.append(f\"  {esc(blk)}\")\n                      else:\n                          lines.append(\"\ud83d\udcc1 <b>Files Sent:</b>\")\n                          if sent_file_names:\n                              for fn in sent_file_names:\n                                  lines.append(f\"  \u2022 {esc(fn)}\")\n                          else:\n                              lines.append(\"  \u2022 No files attached\")\n                      if all_drive_links:\n                          lines.append(\"\ud83d\udd17 <b>Direct Download Links:</b>\")\n                          for n, l in all_drive_links:\n                              lines.append(f'  \u2022 <a href=\"{esc(l)}\">{esc(n)}</a>')\n                      lines.extend([\n                          \"\ud83c\udfaf <b>Delivery Status (100%)</b>\",\n                          \"\u2b1c\u2b1c\u2b1c\u2b1c\u2b1c\u2b1c\u2b1c\u2b1c\u2b1c\u2b1c 100%\",\n                          \"\ud83d\udd04 <i>View full details in the app's Logs tab</i>\",\n                      ])\n                      return lines\n\n                  if report_lang == \"en\":\n                      tg_msg = \"\\n\".join(_build_success_en())\n                      dc_msg = f\"\u2705 Email Delivery Report ({utc_time})\\nSubject: {subject}\\n{summary}\"\n                  elif report_lang == \"both\":\n                      tg_msg = \"\\n\".join(_build_success_en() + [\"\", \"\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\", \"\"] + _build_success_bn())\n                      dc_msg = f\"\u2705 Email Delivery Report ({utc_time} / {bd_time})\\nSubject: {subject}\\n{summary}\"\n                  else:\n                      tg_msg = \"\\n\".join(_build_success_bn())\n                      dc_msg = f\"\u2705 \u09ae\u09c7\u0987\u09b2 \u09a1\u09c7\u09b2\u09bf\u09ad\u09be\u09b0\u09bf \u09b0\u09bf\u09aa\u09cb\u09b0\u09cd\u099f ({bd_time})\\n\u09ac\u09bf\u09b7\u09df: {subject}\\n{summary}\"\n\n                  send_alert(tg_msg, dc_msg)\n                  return 0\n              except Exception as exc:\n                  err = f\"Failed to send email: {exc}\"\n                  print(f\"[Error] {err}\", file=sys.stderr)\n                  append_history(history_key, \"failed\", trigger, subject, len(to_list) + len(cc_list) + len(bcc_list), [], err)\n                  report_lang = str(queue.get(\"report_lang\", \"bn\")).strip().lower()\n                  if report_lang not in (\"bn\", \"en\", \"both\"):\n                      report_lang = \"bn\"\n                  bd_time = (datetime.now(timezone.utc) + timedelta(hours=6)).strftime(\"%d %b %Y \u00b7 %I:%M %p (BD)\")\n                  utc_time = datetime.now(timezone.utc).strftime(\"%d %b %Y \u00b7 %I:%M %p (UTC)\")\n                  esc = html.escape\n                  reason_bn = explain_error_bn(exc)\n                  reason_en = explain_error_en(exc)\n                  queued_names = [Path(i[\"name\"] if isinstance(i, dict) else str(i)).name for i in queued_files]\n\n                  def _build_fail_bn() -> list[str]:\n                      lines = [\n                          \"\ud83d\udcca <b>\u09ae\u09c7\u0987\u09b2 \u09a1\u09c7\u09b2\u09bf\u09ad\u09be\u09b0\u09bf \u09b0\u09bf\u09aa\u09cb\u09b0\u09cd\u099f</b>\",\n                          \"\ud83d\udc4b <b>\u09b9\u09cd\u09af\u09be\u09b2\u09cb \u09ae\u09bf\u09b2\u09a8 \u09ad\u09be\u0987</b>\",\n                          \"\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\",\n                          \"\u274c <b>\u09b8\u09cd\u099f\u09cd\u09af\u09be\u099f\u09be\u09b8:</b> \u09ae\u09c7\u0987\u09b2 \u09aa\u09be\u09a0\u09be\u09a8\u09cb \u09ac\u09cd\u09af\u09b0\u09cd\u09a5 \u09b9\u09df\u09c7\u099b\u09c7\",\n                          f\"\ud83d\udcc5 <b>\u09b8\u09ae\u09df:</b> {esc(bd_time)}\",\n                          f\"\ud83d\udcdd <b>\u09ac\u09bf\u09b7\u09df:</b> {esc(subject)}\",\n                          f\"\ud83d\udc65 <b>\u09aa\u09cd\u09b0\u09be\u09aa\u0995:</b> {esc(', '.join(to_list))}\",\n                          \"\ud83d\udcc1 <b>\u0995\u09bf\u0989 \u09ab\u09be\u0987\u09b2:</b>\",\n                      ]\n                      if queued_names:\n                          for fn in queued_names:\n                              lines.append(f\"  \u2022 {esc(fn)}\")\n                      else:\n                          lines.append(\"  \u2022 \u0995\u09cb\u09a8\u09cb \u09ab\u09be\u0987\u09b2 \u09a8\u09c7\u0987\")\n                      lines.extend([\n                          f\"\u26a0\ufe0f <b>\u0995\u09be\u09b0\u09a3:</b> {esc(reason_bn)}\",\n                          f\"\ud83e\uddfe <b>\u09ac\u09bf\u09b8\u09cd\u09a4\u09be\u09b0\u09bf\u09a4:</b> <code>{esc(str(exc)[:300])}</code>\",\n                          \"\ud83d\udd04 <i>\u0985\u09cd\u09af\u09be\u09aa\u09c7\u09b0 Logs \u099f\u09cd\u09af\u09be\u09ac \u09a5\u09c7\u0995\u09c7 Retry Send \u0995\u09b0\u09c1\u09a8</i>\",\n                      ])\n                      return lines\n\n                  def _build_fail_en() -> list[str]:\n                      lines = [\n                          \"\ud83d\udcca <b>Email Delivery Report</b>\",\n                          f\"\ud83d\udc4b <b>Hello {esc(sender_name or 'there')}</b>\",\n                          \"\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\",\n                          \"\u274c <b>Status:</b> Email delivery failed\",\n                          f\"\ud83d\udcc5 <b>Time:</b> {esc(utc_time)}\",\n                          f\"\ud83d\udcdd <b>Subject:</b> {esc(subject)}\",\n                          f\"\ud83d\udc65 <b>Recipients:</b> {esc(', '.join(to_list))}\",\n                          \"\ud83d\udcc1 <b>Queued Files:</b>\",\n                      ]\n                      if queued_names:\n                          for fn in queued_names:\n                              lines.append(f\"  \u2022 {esc(fn)}\")\n                      else:\n                          lines.append(\"  \u2022 No files in queue\")\n                      lines.extend([\n                          f\"\u26a0\ufe0f <b>Reason:</b> {esc(reason_en)}\",\n                          f\"\ud83e\uddfe <b>Details:</b> <code>{esc(str(exc)[:300])}</code>\",\n                          \"\ud83d\udd04 <i>Use Retry Send from the app's Logs tab</i>\",\n                      ])\n                      return lines\n\n                  if report_lang == \"en\":\n                      tg_fail = \"\\n\".join(_build_fail_en())\n                      dc_fail = f\"\u274c Email delivery failed ({utc_time})\\nReason: {reason_en}\\nDetails: {exc}\"\n                  elif report_lang == \"both\":\n                      tg_fail = \"\\n\".join(_build_fail_en() + [\"\", \"\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\", \"\"] + _build_fail_bn())\n                      dc_fail = f\"\u274c Email delivery failed ({utc_time})\\nReason: {reason_en} / {reason_bn}\\nDetails: {exc}\"\n                  else:\n                      tg_fail = \"\\n\".join(_build_fail_bn())\n                      dc_fail = f\"\u274c \u09ae\u09c7\u0987\u09b2 \u09aa\u09be\u09a0\u09be\u09a8\u09cb \u09ac\u09cd\u09af\u09b0\u09cd\u09a5 ({bd_time})\\n\u0995\u09be\u09b0\u09a3: {reason_bn}\\n\u09ac\u09bf\u09b8\u09cd\u09a4\u09be\u09b0\u09bf\u09a4: {exc}\"\n\n                  send_alert(tg_fail, dc_fail)\n                  return 1\n\n          raise SystemExit(main())\n          PY\n";
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window.__gaToastTimer);
+  window.__gaToastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+function downloadWorkflowYml() {
+  if (DOWNLOAD_CONFIG.workflowYmlUrl) {
+    window.open(DOWNLOAD_CONFIG.workflowYmlUrl, "_blank", "noopener");
+    return;
+  }
+  const blob = new Blob([BUILTIN_WORKFLOW_YML], { type: "text/yaml;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "gmail-automation.yml";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast("gmail-automation.yml downloaded!");
+}
+
+function copyWorkflowYml() {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(BUILTIN_WORKFLOW_YML)
+      .then(() => showToast("YAML copied to clipboard!"))
+      .catch(() => showToast("Copy failed — use Download .yml instead."));
+  } else {
+    showToast("Use Download .yml button.");
+  }
+}
+
+function bindReleaseLink(id, url, label) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.href = url;
+  if (url.includes("YOUR_USERNAME/YOUR_REPO")) {
+    el.addEventListener("click", function(e) {
+      e.preventDefault();
+      showToast("Set your GitHub Release link in DOWNLOAD_CONFIG for " + label);
+    });
+  } else {
+    el.target = "_blank";
+    el.rel = "noopener";
+  }
+}
+
+// Auto-read editable download links from Blogger Layout -> "Download Links (Edit Here)" gadget
+(function applyBloggerLayoutLinks() {
+  const links = document.querySelectorAll("#blogger-download-links a");
+  links.forEach((a) => {
+    const label = (a.textContent || "").toLowerCase();
+    const href = (a.getAttribute("href") || "").trim();
+    if (!href || href === "#") return;
+    if (label.includes("android") || label.includes("apk")) DOWNLOAD_CONFIG.androidApkUrl = href;
+    else if (label.includes("portable") || label.includes("zip")) DOWNLOAD_CONFIG.windowsZipUrl = href;
+    else if (label.includes("windows") || label.includes("exe")) DOWNLOAD_CONFIG.windowsExeUrl = href;
+    else if (label.includes("english")) DOWNLOAD_CONFIG.manualEnPdfUrl = href;
+    else if (label.includes("bangla") || label.includes("manual") || label.includes("pdf")) DOWNLOAD_CONFIG.manualPdfUrl = href;
+    else if (label.includes("yml") || label.includes("workflow")) DOWNLOAD_CONFIG.workflowYmlUrl = href;
+  });
+})();
+bindReleaseLink("dlAndroidBtn", DOWNLOAD_CONFIG.androidApkUrl, "Android APK");
+bindReleaseLink("dlWindowsBtn", DOWNLOAD_CONFIG.windowsExeUrl, "Windows EXE");
+bindReleaseLink("dlWindowsZipBtn", DOWNLOAD_CONFIG.windowsZipUrl, "Portable ZIP");
+bindReleaseLink("dlManualBtn", DOWNLOAD_CONFIG.manualPdfUrl, "Bangla PDF Manual");
+bindReleaseLink("dlManualEnBtn", DOWNLOAD_CONFIG.manualEnPdfUrl, "English PDF Manual");
+
+const heroYml = document.getElementById("heroDownloadYml");
+const dlYml = document.getElementById("dlYmlBtn");
+const cpYml = document.getElementById("copyYmlBtn");
+if (heroYml) heroYml.addEventListener("click", downloadWorkflowYml);
+if (dlYml) dlYml.addEventListener("click", downloadWorkflowYml);
+if (cpYml) cpYml.addEventListener("click", copyWorkflowYml);
+
+const themeBtn = document.getElementById("themeToggle");
+let isDay = false;
+function applyTheme() {
+  document.documentElement.setAttribute("data-theme", isDay ? "day" : "night");
+  if (themeBtn) themeBtn.textContent = isDay ? "🌙 Night" : "☀️ Day";
+}
+if (themeBtn) {
+  themeBtn.addEventListener("click", () => {
+    isDay = !isDay;
+    applyTheme();
+  });
+}
+applyTheme();
+
+const langBtn = document.getElementById("langToggle");
+let currentLang = "en";
+function applyLang() {
+  document.querySelectorAll("[data-en][data-bn]").forEach((el) => {
+    const val = el.getAttribute(currentLang === "bn" ? "data-bn" : "data-en");
+    if (val !== null) el.innerHTML = val;
+  });
+  if (langBtn) langBtn.textContent = currentLang === "bn" ? "🌐 English" : "🌐 বাংলা";
+}
+if (langBtn) {
+  langBtn.addEventListener("click", () => {
+    currentLang = currentLang === "en" ? "bn" : "en";
+    applyLang();
+  });
+}
+
+document.querySelectorAll(".faq-q").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const item = btn.closest(".faq-item");
+    if (item) item.classList.toggle("open");
+  });
+});
+</script>
+</body>
+</html>
