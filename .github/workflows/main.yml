@@ -1,0 +1,205 @@
+name: Build Release APK and Windows Setup EXE
+
+# Follows Team Drive's verified Flutter 3.24 CI build flow:
+# - Android Release APK on ubuntu-latest with custom launcher icon + permissions
+# - Windows Setup EXE (Inno Setup 6) + Portable ZIP on windows-2022 with custom app_icon.ico
+# - Publishes Release APK & Setup EXE to GitHub Releases on tags or manual dispatch
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Release version tag (e.g. v1.0.0)'
+        required: false
+        default: 'v1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    name: Build Android Release APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.24.x"
+          channel: stable
+          cache: true
+
+      - name: Flutter doctor
+        run: flutter doctor -v
+
+      - name: Get dependencies
+        working-directory: app
+        run: flutter pub get
+
+      - name: Generate Android platform files
+        working-directory: app
+        run: flutter create --platforms=android --org com.gmailautomation --project-name gmail_automation .
+
+      - name: Fix Android manifest permissions
+        working-directory: app
+        run: |
+          MANIFEST=android/app/src/main/AndroidManifest.xml
+          for perm in "android.permission.INTERNET" "android.permission.ACCESS_NETWORK_STATE" "android.permission.READ_EXTERNAL_STORAGE" "android.permission.WRITE_EXTERNAL_STORAGE" "android.permission.READ_MEDIA_IMAGES" "android.permission.READ_MEDIA_VIDEO" "android.permission.READ_MEDIA_AUDIO"; do
+            if ! grep -q "$perm" "$MANIFEST"; then
+              if [ "$perm" = "android.permission.WRITE_EXTERNAL_STORAGE" ]; then
+                sed -i "s|<manifest xmlns:android=.*|<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\">\n    <uses-permission android:name=\"$perm\" android:maxSdkVersion=\"28\"/>|" "$MANIFEST"
+              else
+                sed -i "s|<manifest xmlns:android=.*|<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\">\n    <uses-permission android:name=\"$perm\"/>|" "$MANIFEST"
+              fi
+            fi
+          done
+          sed -i 's/android:label="[^"]*"/android:label="Gmail Auto"/' "$MANIFEST"
+          grep -E "android:label|uses-permission" "$MANIFEST"
+
+      - name: Remove default widget test
+        working-directory: app
+        run: rm -f test/widget_test.dart
+
+      - name: Install custom app icon
+        working-directory: app
+        run: |
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            mkdir -p "android/app/src/main/res/mipmap-$d"
+            cp "assets/icon/android/mipmap-$d/ic_launcher.png" "android/app/src/main/res/mipmap-$d/ic_launcher.png"
+            cp "assets/icon/android/mipmap-$d/ic_launcher_foreground.png" "android/app/src/main/res/mipmap-$d/ic_launcher_foreground.png"
+          done
+          mkdir -p android/app/src/main/res/mipmap-anydpi-v26 android/app/src/main/res/values
+          cp assets/icon/android/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          cp assets/icon/android/values/ic_launcher_background.xml android/app/src/main/res/values/ic_launcher_background.xml
+
+      - name: Get dependencies (after platform files)
+        working-directory: app
+        run: flutter pub get
+
+      - name: Analyze
+        working-directory: app
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Build release APK
+        working-directory: app
+        run: flutter build apk --release --dart-define=FIREBASE_API_KEY=${{ secrets.FIREBASE_API_KEY }}
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gmail-automation-android-apk
+          path: app/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+
+  windows:
+    name: Build Windows Setup EXE
+    runs-on: windows-2022
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.24.x"
+          channel: stable
+          cache: true
+
+      - name: Enable Windows desktop
+        run: flutter config --enable-windows-desktop
+
+      - name: Flutter doctor
+        run: flutter doctor -v
+
+      - name: Generate Windows platform files
+        working-directory: app
+        run: flutter create --platforms=windows --org com.gmailautomation --project-name gmail_automation .
+
+      - name: Remove default widget test
+        working-directory: app
+        shell: pwsh
+        run: Remove-Item -Force -ErrorAction SilentlyContinue test/widget_test.dart
+
+      - name: Set Windows app name (Gmail Auto) & custom icon
+        working-directory: app
+        shell: pwsh
+        run: |
+          Copy-Item assets/icon/windows/app_icon.ico windows/runner/resources/app_icon.ico -Force
+          (Get-Content windows/runner/main.cpp -Raw) -replace 'L"gmail_automation"', 'L"Gmail Auto"' | Set-Content windows/runner/main.cpp -NoNewline
+          (Get-Content windows/runner/Runner.rc -Raw) -replace '"gmail_automation"', '"Gmail Auto"' | Set-Content windows/runner/Runner.rc -NoNewline
+
+      - name: Get dependencies
+        working-directory: app
+        run: flutter pub get
+
+      - name: Analyze
+        working-directory: app
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Set up MSVC developer environment
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Build release EXE
+        working-directory: app
+        run: flutter build windows --release --dart-define=FIREBASE_API_KEY=${{ secrets.FIREBASE_API_KEY }}
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup -y --no-progress
+
+      - name: Build Windows installer (Setup.exe)
+        shell: pwsh
+        run: |
+          $ver = (Get-Content app/pubspec.yaml | Select-String '^version:' | ForEach-Object { ($_ -split ':')[1].Trim().Split('+')[0] })
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DAPP_VERSION=$ver" packaging/windows/gmail_automation.iss
+
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: gmail-automation-windows-installer
+          path: installer/GmailAuto-Setup-*.exe
+          if-no-files-found: error
+
+      - name: Zip Windows release folder (portable)
+        shell: pwsh
+        run: |
+          $ver = (Get-Content app/pubspec.yaml | Select-String '^version:' | ForEach-Object { ($_ -split ':')[1].Trim().Split('+')[0] })
+          Compress-Archive -Path app/build/windows/x64/runner/Release/* -DestinationPath "gmail-automation-windows-portable-$ver.zip" -Force
+
+      - name: Upload Windows portable ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: gmail-automation-windows-portable
+          path: gmail-automation-windows-portable-*.zip
+          if-no-files-found: error
+
+  publish-release:
+    name: Publish APK & Setup EXE to GitHub Release
+    needs: [apk, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Built Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release_assets
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || github.event.inputs.release_tag || 'v1.0.0' }}
+          name: "Gmail Auto ${{ github.ref_type == 'tag' && github.ref_name || github.event.inputs.release_tag || 'v1.0.0' }}"
+          files: |
+            release_assets/gmail-automation-android-apk/app-release.apk
+            release_assets/gmail-automation-windows-installer/GmailAuto-Setup-*.exe
+            release_assets/gmail-automation-windows-portable/gmail-automation-windows-portable-*.zip
